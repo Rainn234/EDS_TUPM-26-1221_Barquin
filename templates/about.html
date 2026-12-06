@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Methodology{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Dataset</h2>
+    <p>Beijing Multi-Site Air Quality, UCI Machine Learning Repository (Chen, 2017), station file for Shunyi,
+       March 2013 to February 2017, hourly. License: CC BY 4.0.
+       DOI: <a href="https://doi.org/10.24432/C5RK5G">10.24432/C5RK5G</a>.</p>
+    <p><strong>Approved subset:</strong> Shunyi station, months November, December, January and February.
+       <strong>Comparison groups:</strong> calm hours (wind speed ≤ 1.0 m/s) and windy hours (&gt; 1.0 m/s).
+       The 1.0 m/s cutoff is the median wind speed of the full file.</p>
+</div>
+<div class="card">
+    <h2>Processing steps</h2>
+    <ol>
+        <li>Load the CSV and check that the required columns exist.</li>
+        <li>Standardize: build a timestamp and convert numeric fields; count conversion failures.</li>
+        <li>Filter to the approved station and months.</li>
+        <li>Clean: remove exact duplicate rows, drop rows missing CO or wind speed (no values are imputed), exclude impossible values.</li>
+        <li>Analyze with NumPy: mean, median, sample standard deviation and variance (ddof = 1), skewness (moment coefficient), IQR outlier flags, Pearson and Spearman correlation, group comparison.</li>
+        <li>Visualize: three static graphs and two Plotly animations from the same cleaned data.</li>
+        <li>Present and export: results are shown on protected pages and saved under <code>outputs/</code>.</li>
+    </ol>
+</div>
+<div class="card">
+    <h2>Limitations</h2>
+    <p>The data are surface measurements from one station. They contain no vertical temperature profile, so a thermal
+       inversion cannot be confirmed. Correlation does not show cause. Statistical outliers are flagged, not removed,
+       and are not automatically faults. Results describe this station and these winters only.</p>
+    <h2>Relationship to the research paper</h2>
+    <p>The IEEE paper reports the same subset, definitions and numbers shown on the dashboard.</p>
+</div>
+{% endblock %}

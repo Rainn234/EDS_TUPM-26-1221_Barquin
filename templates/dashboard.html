@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Research Dashboard</h2>
+<div class="card">
+    <p><strong>Topic ID:</strong> ENV-01 · <strong>Source:</strong> Beijing Multi-Site Air Quality (UCI, CC BY 4.0)<br>
+       <strong>Subset:</strong> Shunyi station, November to February, 2013 to 2017 ·
+       <strong>Groups:</strong> calm (≤ 1.0 m/s) vs windy (&gt; 1.0 m/s)</p>
+    <form method="post" action="{{ url_for('run') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn" type="submit">Run Analysis</button>
+        <span class="muted small">Regenerates the cleaned data, tables, graphs and animations from the original file.</span>
+    </form>
+</div>
+
+{% if not ready %}
+<div class="card"><p>No results yet. Press <strong>Run Analysis</strong> to generate them.</p></div>
+{% else %}
+<div class="cards">
+    <div class="stat"><b>{{ summary['rows_after_filter'] }}</b>rows after filter</div>
+    <div class="stat"><b>{{ summary['rows_dropped_missing_key'] }}</b>dropped (missing CO or wind)</div>
+    <div class="stat"><b>{{ summary['duplicate_rows_removed'] }}</b>duplicates removed</div>
+    <div class="stat"><b>{{ summary['rows_final'] }}</b>observations analyzed</div>
+</div>
+{% if info.get('processing_seconds') %}
+<p class="muted small">Last run: {{ info['processing_seconds'] }} s (full pipeline on this computer).</p>
+{% endif %}
+
+<h2>Descriptive statistics</h2>
+<p class="muted small">Units: CO µg/m³, wind m/s, temperature °C, pressure hPa. Variance is in squared units. Sample statistics (ddof = 1).</p>
+<div class="scroll">{{ descriptive | safe }}</div>
+<p class="finding">{{ finding_desc }}</p>
+
+<h2>Outlier assessment (IQR rule)</h2>
+<div class="scroll">{{ outliers | safe }}</div>
+<p class="finding">Points beyond the fences are flagged, not deleted. A flag is not automatically a fault or a sensor error; it may reflect a real pollution episode.</p>
+
+<h2>Correlation with CO</h2>
+<div class="scroll">{{ correlation | safe }}</div>
+<p class="finding">{{ finding_corr }}</p>
+
+<h2>Group comparison</h2>
+<div class="scroll">{{ groups | safe }}</div>
+<p class="finding">{{ finding_groups }}</p>
+
+<h2>Static graphs</h2>
+{% set questions = [
+  "How is hourly CO distributed, and how far apart are the mean and the median?",
+  "Is CO different in calm hours than in windy hours?",
+  "How does CO change with wind speed?"] %}
+{% for name in statics %}
+<div class="card">
+    <h3>Graph {{ loop.index }}</h3>
+    <p class="muted">{{ questions[loop.index0] if loop.index0 < questions|length else '' }}</p>
+    <img class="fig" src="{{ url_for('outputs', filename='static/' ~ name) }}" alt="{{ name }}">
+</div>
+{% endfor %}
+
+<h2>Animations</h2>
+{% set anim_text = [
+  "Frame variable: day since 1 November. Each frame reveals the daily mean CO of the four winters up to that day. The vertical scale stays fixed.",
+  "Frame variable: month (all four winters pooled). Each frame compares CO in calm and windy hours. The vertical scale stays fixed."] %}
+{% for name in animations %}
+<div class="card">
+    <h3>Animation {{ loop.index }}</h3>
+    <p class="muted">{{ anim_text[loop.index0] if loop.index0 < anim_text|length else '' }} Use Play, Pause or the slider.</p>
+    <iframe src="{{ url_for('outputs', filename='animations/' ~ name) }}" title="{{ name }}" loading="lazy"></iframe>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

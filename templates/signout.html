@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Signed Out{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth">
+    <div class="smoke">{% for i in range(8) %}<span style="--i:{{ i }}"></span>{% endfor %}</div>
+    <div class="auth-card center">
+        <svg class="check" viewBox="0 0 100 100" width="110" height="110" aria-hidden="true">
+            <circle cx="50" cy="50" r="40" pathLength="1" />
+            <path d="M30 52 L45 67 L72 36" pathLength="1" />
+        </svg>
+        <h2>You have been signed out</h2>
+        <p class="muted">Your session has ended. The research dashboard now requires you to sign in again.</p>
+        <a class="btn" href="{{ url_for('login') }}">Back to Sign In</a>
+    </div>
+</section>
+{% endblock %}

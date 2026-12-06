@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dataset{% endblock %}
+{% block content %}
+<h2>Cleaned Dataset</h2>
+<div class="card">
+    <p><strong>Approved filter:</strong> station = {{ station }}, months = {{ months }}.
+       <strong>Rows in cleaned data:</strong> {{ rows }}.</p>
+    <p class="muted small">Preview: first 20 rows.</p>
+    <div class="scroll">{{ preview | safe }}</div>
+</div>
+<h2>Cleaning summary</h2>
+<div class="card scroll">{{ summary | safe }}</div>
+<h2>Comparison groups</h2>
+<div class="card scroll">{{ groups | safe }}</div>
+{% endblock %}

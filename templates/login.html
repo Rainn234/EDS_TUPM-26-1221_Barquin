@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth">
+    <div class="smoke">{% for i in range(8) %}<span style="--i:{{ i }}"></span>{% endfor %}</div>
+    <div class="auth-card">
+        <h2>Sign in</h2>
+        <p class="muted">Access the Shunyi CO analysis dashboard.</p>
+        <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            {{ form.email.label }}{{ form.email(autocomplete="email") }}
+            {% for e in form.email.errors %}<p class="err">{{ e }}</p>{% endfor %}
+            {{ form.password.label }}{{ form.password(autocomplete="current-password") }}
+            {% for e in form.password.errors %}<p class="err">{{ e }}</p>{% endfor %}
+            {{ form.submit(class="btn full") }}
+        </form>
+        <p class="muted">No account yet? <a href="{{ url_for('register') }}">Sign up</a></p>
+    </div>
+</section>
+{% endblock %}

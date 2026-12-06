@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth">
+    <div class="smoke">{% for i in range(8) %}<span style="--i:{{ i }}"></span>{% endfor %}</div>
+    <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="muted">Register to open the protected CO research dashboard.</p>
+        <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            {{ form.email.label }}{{ form.email(autocomplete="email") }}
+            {% for e in form.email.errors %}<p class="err">{{ e }}</p>{% endfor %}
+            {{ form.password.label }}{{ form.password(autocomplete="new-password") }}
+            {% for e in form.password.errors %}<p class="err">{{ e }}</p>{% endfor %}
+            {{ form.confirm.label }}{{ form.confirm(autocomplete="new-password") }}
+            {% for e in form.confirm.errors %}<p class="err">{{ e }}</p>{% endfor %}
+            <p class="muted small">At least 8 characters, with a letter and a number.</p>
+            {{ form.submit(class="btn full") }}
+        </form>
+        <p class="muted">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}
