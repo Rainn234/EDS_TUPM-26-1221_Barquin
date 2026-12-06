@@ -137,4 +137,4 @@ def dashboard():
             f"{calm['median']:.0f} µg/m³; windy hours (n = {int(windy['n'])}) had mean "
             f"{windy['mean']:.0f} and median {windy['median']:.0f} µg/m³. This describes "
             f"these hours only and does not show that calm air caused the difference.")
-        c
+        
