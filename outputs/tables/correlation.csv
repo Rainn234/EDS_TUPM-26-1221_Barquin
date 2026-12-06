@@ -1,0 +1,4 @@
+pair,n,pearson_r,spearman_rho
+CO vs WSPM,11121,-0.4051,-0.5333
+CO vs TEMP,11117,-0.1054,-0.0979
+CO vs PRES,11117,-0.1742,-0.2039

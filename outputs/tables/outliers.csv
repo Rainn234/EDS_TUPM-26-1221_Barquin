@@ -1,0 +1,5 @@
+variable,lower_fence,upper_fence,flagged,percent
+CO,-2600.0,5400.0,410,3.6867
+WSPM,-1.2,4.4,906,8.1467
+TEMP,-13.1875,14.3125,142,1.2773
+PRES,1003.75,1041.75,27,0.2429
