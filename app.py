@@ -137,4 +137,75 @@ def dashboard():
             f"{calm['median']:.0f} µg/m³; windy hours (n = {int(windy['n'])}) had mean "
             f"{windy['mean']:.0f} and median {windy['median']:.0f} µg/m³. This describes "
             f"these hours only and does not show that calm air caused the difference.")
-        
+        c = read_table("correlation")
+        w = c[c["pair"] == "CO vs WSPM"].iloc[0]
+        ctx["finding_corr"] = (
+            f"CO versus wind speed (n = {int(w['n'])}): Spearman ρ = {w['spearman_rho']:.2f}, "
+            f"Pearson r = {w['pearson_r']:.2f}. Spearman is the main measure because CO is "
+            f"skewed. A negative sign means CO tends to be lower when wind is stronger. "
+            f"Association is not causation.")
+    return render_template("dashboard.html", **ctx)
+
+
+@app.route("/dataset")
+@login_required
+def dataset():
+    if not config.CLEAN_CSV.exists():
+        flash("No cleaned data yet. Run the analysis first.", "error")
+        return redirect(url_for("dashboard"))
+    df = pd.read_csv(config.CLEAN_CSV)
+    summary = read_table("cleaning_summary")
+    groups = read_table("groups")
+    return render_template(
+        "dataset.html",
+        preview=df.head(20).to_html(classes="table", index=False),
+        summary=summary.to_html(classes="table", index=False) if summary is not None else "",
+        groups=groups.to_html(classes="table", index=False) if groups is not None else "",
+        station=config.STATION, months=config.WINTER_MONTHS, rows=len(df))
+
+
+@app.route("/run", methods=["POST"])
+@login_required
+def run():
+    try:
+        r = run_pipeline()
+        flash(f"Analysis finished: {r['rows_final']} rows in {r['processing_seconds']} s.",
+              "success")
+    except DataError as e:
+        flash(f"Data problem: {e}", "error")
+    except Exception:
+        app.logger.exception("Pipeline failed")
+        flash("Unexpected error while running the analysis. Details are in the server log.",
+              "error")
+    return redirect(url_for("dashboard"))
+
+
+@app.route("/outputs/<path:filename>")
+@login_required
+def outputs(filename):
+    return send_from_directory(OUT, filename)   # blocks path traversal
+
+
+# ---------- error handling ----------
+@app.errorhandler(CSRFError)
+def csrf_error(e):
+    flash("Your form expired. Please try again.", "error")
+    return redirect(url_for("login"))
+
+
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("error.html", code=404, message="Page not found."), 404
+
+
+@app.errorhandler(500)
+def server_error(e):
+    return render_template("error.html", code=500,
+                           message="Something went wrong on our side."), 500
+
+
+with app.app_context():
+    db.create_all()
+
+if __name__ == "__main__":
+    app.run(debug=True)
