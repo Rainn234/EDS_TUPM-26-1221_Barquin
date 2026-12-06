@@ -11,3 +11,5 @@ NUMERIC_COLUMNS = ["CO", "TEMP", "PRES", "DEWP", "RAIN", "WSPM"]
 STATION = "Shunyi"
 WINTER_MONTHS = [11, 12, 1, 2]
 TABLES_DIR = BASE_DIR / "outputs" / "tables"
+STATIC_DIR = BASE_DIR / "outputs" / "static"
+ANIM_DIR = BASE_DIR / "outputs" / "animations"
